@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KYC form</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f7;--card:#fff;--ink:#14213d;--mute:#5d6a85;--line:#d4dae8;--accent:#1d3f8f;--aink:#fff;--gold:#c98a0b;--warn:#b3261e;--soft:#e4eafa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1424;--card:#151e33;--ink:#e8ecf7;--mute:#9aa6c4;--line:#2b3757;--accent:#7a9cf0;--aink:#0b1430;--gold:#f0b84a;--warn:#ff8a80;--soft:#1d2a4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1424;--card:#151e33;--ink:#e8ecf7;--mute:#9aa6c4;--line:#2b3757;--accent:#7a9cf0;--aink:#0b1430;--gold:#f0b84a;--warn:#ff8a80;--soft:#1d2a4a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:"Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+h1{font-size:1.35rem}h1 small{display:block;font:400 .85rem Inter,sans-serif;color:var(--mute);letter-spacing:0}
+h2{font-size:1.55rem;line-height:1.15;margin-bottom:6px}
+h3.gh{grid-column:1/-1;margin:20px 0 0;font:700 1.02rem "Bricolage Grotesque",sans-serif;color:var(--accent);border-bottom:2px solid var(--gold);padding-bottom:4px}
+.sub{color:var(--mute);margin:0 0 6px}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:.9rem;margin-top:16px}
+.track{display:flex;gap:5px;margin:8px 0 18px}.track i{flex:1;height:6px;border-radius:3px;background:var(--line)}.track i.on{background:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.c1{grid-column:span 1}.c2{grid-column:1/-1}
+@media(max-width:480px){.c1{grid-column:1/-1}}
+label{display:block;font-weight:500;margin:14px 0 5px}
+input:not([type=radio]):not([type=checkbox]):not([type=file]),select{width:100%;padding:12px;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px}
+input.up{text-transform:uppercase}
+:focus-visible,.drop:focus-within{outline:3px solid var(--accent);outline-offset:1px}
+fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:500;margin-bottom:6px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{margin:0;display:flex;gap:8px;align-items:center;font-weight:400;border:1.5px solid var(--line);border-radius:8px;padding:9px 14px;background:var(--bg)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+.err{color:var(--warn);font-size:.86rem;min-height:1.1em;margin-top:4px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;cursor:pointer;margin:0;background:var(--bg);font-weight:400;color:var(--mute);word-break:break-all}
+.drop.has{border-style:solid;border-color:var(--accent);color:var(--ink)}.drop img{max-width:100%;max-height:130px;border-radius:6px;display:block;margin:0 auto 6px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.btns{display:flex;gap:10px;margin-top:26px}
+button{font:600 1rem Inter,sans-serif;padding:13px 20px;border-radius:10px;border:0;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.go{background:var(--accent);color:var(--aink);flex:1}.back{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.sig{font:italic 1.5rem Georgia,serif}
+.box{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:.92rem;margin-top:12px}
+.ref{font:700 1.4rem "Bricolage Grotesque",sans-serif;background:var(--soft);padding:10px 14px;border-radius:8px;display:inline-block;margin:8px 0}
+.note{color:var(--mute);font-size:.82rem;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="ttl"></h1>
+<div class="meta"><span id="stepName"></span><span id="stepCount"></span></div>
+<div class="track" id="tr"></div>
+<div class="card" id="card"></div>
+<p class="note" id="note"></p>
+</main>
+<script>
+/* ================= EDIT THIS BLOCK TO REUSE THE FORM ================= */
+const CONFIG={
+  company:"Your Company Name",          // shown in the page header and title
+  location:"City, State",               // shown under the company name; "" to hide
+  party:"Customer",                     // who is filling the form: Customer, Vendor, Dealer, Distributor...
+  contactLabel:"Your contact at our company, if you have one", // "" to hide this field
+  refPrefix:"KYC-",                     // prefix of the reference number
+  submitUrl:"",                         // "" = prototype (nothing is sent). Or your endpoint that accepts a JSON POST.
+  showFactory:true,                     // ask for a separate factory / works address
+  showMsme:true,                        // ask the MSME question and certificate
+  paymentTerms:["Same day","30 days","60 days","90 days"], // [] hides the payment terms question
+  // Contact people. req:1 = required. desig:1 = ask for designation.
+  contacts:[
+    {id:"ow",title:"Owner / Director / Partner",req:1,desig:0},
+    {id:"op",title:"Operator / key contact",req:0,desig:1},
+    {id:"pu",title:"Purchase department",req:1,desig:1},
+    {id:"fi",title:"Finance department",req:1,desig:1}
+  ],
+  // Business questions on the Products step. Remove, add or rename lines freely.
+  productFields:[
+    {id:"prod",l:"Product or service you want to supply / buy",req:1},
+    {id:"pms",l:"Products you manufacture or supply",req:1},
+    {id:"brands",l:"Major brands (if any)"},
+    {id:"vendor",l:"Current vendor / competitor supplier"}
+  ],
+  // Documents on the Documents step. msme:1 = only asked when MSME answer is Yes.
+  documents:[
+    {id:"fgst",l:"GST certificate",req:1},
+    {id:"fchq",l:"Cancelled cheque",req:1},
+    {id:"fmsme",l:"MSME certificate (self attested)",req:1,msme:1}
+  ],
+  requireSeal:true                      // company seal upload on the Declaration step
+};
+/* ===================================================================== */
+
+const $=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MOB=v=>/^(\+91)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g,"")),EML=v=>/^\S+@\S+\.\S+$/.test(v);
+const P=CONFIG.party,pl=P.toLowerCase();
+document.title=`${P} KYC form | ${CONFIG.company}`;
+$("#ttl").innerHTML=`${esc(P)} KYC form<small>${esc(CONFIG.company)}${CONFIG.location?", "+esc(CONFIG.location):""}</small>`;
+$("#note").textContent=CONFIG.submitUrl?"PAN and GST are checked for format only, not verified with the government.":"Prototype: documents stay in your browser and nothing is sent yet. PAN and GST are checked for format only, not verified with the government.";
+
+const person=c=>[{h:c.title},{id:c.id+"n",l:"Name",req:c.req,half:1},
+ ...(c.desig?[{id:c.id+"d",l:"Designation",req:c.req,half:1}]:[]),
+ {id:c.id+"m",l:"Mobile no",req:c.req,half:1,chk:v=>v&&!MOB(v)?"Enter a 10-digit mobile number.":""},
+ {id:c.id+"e",l:"Email ID",req:c.req,half:1,chk:v=>v&&!EML(v)?"Enter a valid email address.":""}];
+const pinChk=v=>v&&!/^[1-9]\d{5}$/.test(v)?"PIN code has 6 digits.":"";
+
+const steps=[
+{t:"Business",h:"About your business",s:"Enter details as registered with GST.",f:[
+{id:"name",l:`${P} name`,req:1},
+{id:"type",l:"Legal entity type",k:"select",o:["Proprietorship","Partnership","Pvt Ltd","Public Ltd","LLP","Other"],req:1,half:1},
+{id:"year",l:"Year of establishment",k:"number",req:1,half:1,chk:v=>v&&(v<1900||v>new Date().getFullYear())?"Enter a valid year, such as 2008.":""},
+{id:"pan",l:"PAN number",req:1,up:1,half:1,chk:v=>v&&!/^[A-Z]{5}\d{4}[A-Z]$/.test(v)?"PAN has 10 characters, like ABCDE1234F.":""},
+{id:"gst",l:"GST number",req:1,up:1,half:1,chk:v=>v&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v)?"GSTIN has 15 characters, like 09ABCDE1234F1Z5.":""},
+{id:"nature",l:"Nature of business",req:1},
+{id:"turn",l:"Annual turnover (₹)",k:"number",req:1,half:CONFIG.showMsme?1:0},
+...(CONFIG.showMsme?[{id:"msme",l:"Registered under MSME Act?",k:"radio",o:["Yes","No"],req:1,half:1,rr:1}]:[])]},
+{t:"Addresses",h:"Where you operate",s:"Office address and contact details.",f:[
+{id:"addr",l:"Office address",req:1},
+{id:"city",l:"City",req:1,half:1},{id:"state",l:"State",req:1,half:1},
+{id:"pin",l:"PIN code",req:1,half:1,chk:pinChk},{id:"country",l:"Country",req:1,half:1},
+{id:"om",l:"Office mobile no",req:1,half:1,chk:v=>v&&!MOB(v)?"Enter a 10-digit mobile number.":""},{id:"oe",l:"Office email",req:1,half:1,chk:v=>v&&!EML(v)?"Enter a valid email address.":""},
+...(CONFIG.showFactory?[
+{id:"same",l:"Factory address is the same as the GST address",k:"check",rr:1},
+{h:"Factory address",show:d=>!d.same},
+{id:"fa",l:"Address line 1",req:1,show:d=>!d.same},{id:"fc",l:"City",req:1,half:1,show:d=>!d.same},{id:"fs",l:"State",req:1,half:1,show:d=>!d.same},
+{id:"fp",l:"PIN code",req:1,half:1,show:d=>!d.same,chk:pinChk}]:[])]},
+{t:"Contacts",h:"Who we should talk to",s:"Required contacts are marked when you submit.",f:CONFIG.contacts.flatMap(person)},
+{t:"Products",h:"Products and terms",s:"Tell us what you deal in and how you work with us.",f:[
+...CONFIG.productFields,
+...(CONFIG.paymentTerms.length?[{id:"pay",l:"Payment terms",k:"radio",o:CONFIG.paymentTerms,req:1}]:[]),
+...(CONFIG.contactLabel?[{id:"dealer",l:CONFIG.contactLabel}]:[])]},
+{t:"Documents",h:"Attach your documents",s:"Photo or PDF, up to 8 MB each.",f:CONFIG.documents.map(x=>({id:x.id,l:x.l,k:"file",req:x.req,show:x.msme?(d=>d.msme==="Yes"):undefined}))},
+{t:"Declaration",h:"Declare and sign",s:"The signatory must be authorised to sign for the business.",f:[
+{id:"sgn",l:"Authorised signatory name",req:1},{id:"sd",l:"Designation",req:1,half:1},{id:"sdt",l:"Date",k:"date",req:1,half:1},
+{id:"sig",l:"Type your full name as your signature",req:1,sig:1},
+...(CONFIG.requireSeal?[{id:"fseal",l:"Company seal",k:"file",req:1}]:[]),
+{id:"ok",l:"I declare that the information and documents provided are true and correct, and I agree to their use for verifying my business.",k:"check",req:1,msg:"Confirm the declaration to submit."}]}
+].filter(s=>s.f.length);
+
+const S={i:0,d:{same:true,sdt:new Date().toISOString().slice(0,10)},f:{},done:false,busy:false,ref:"",fail:""};
+const vis=st=>st.f.filter(f=>!f.show||f.show(S.d));
+function fh(f){
+ if(f.h)return`<h3 class="gh">${esc(f.h)}</h3>`;const v=S.d[f.id]??"",c=f.half?"c1":"c2";let x;
+ if(f.k==="select")x=`<label for="${f.id}">${esc(f.l)}</label><select id="${f.id}"><option value="">Choose</option>${f.o.map(o=>`<option ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
+ else if(f.k==="radio")x=`<fieldset><legend>${esc(f.l)}</legend><div class="opts">${f.o.map(o=>`<label><input type="radio" name="${f.id}" value="${esc(o)}" ${v===o?"checked":""}>${esc(o)}</label>`).join("")}</div></fieldset>`;
+ else if(f.k==="check")x=`<label class="chk"><input type="checkbox" id="${f.id}" ${v?"checked":""}>${esc(f.l)}</label>`;
+ else if(f.k==="file"){const a=S.f[f.id];x=`<label>${esc(f.l)}</label><label class="drop ${a?"has":""}">${a?(a.img?`<img src="${a.url}" alt="">`:"")+esc(a.name):"Tap to choose a photo or PDF"}<input type="file" id="${f.id}" accept="image/*,application/pdf"></label>`}
+ else x=`<label for="${f.id}">${esc(f.l)}</label><input id="${f.id}" type="${f.k||"text"}" value="${esc(v)}" class="${f.up?"up":""}${f.sig?" sig":""}" ${f.k==="number"?'inputmode="numeric"':""}>`;
+ return`<div class="${c}">${x}<div class="err" id="e_${f.id}"></div></div>`}
+function keep(){vis(steps[S.i]).forEach(f=>{if(f.h||f.k==="file")return;const e=f.k==="radio"?document.querySelector(`input[name=${f.id}]:checked`):$("#"+f.id);
+ S.d[f.id]=f.k==="check"?!!e?.checked:f.k==="radio"?(e?e.value:""):(e?.value||"").trim();if(f.up)S.d[f.id]=S.d[f.id].toUpperCase()})}
+function val(){keep();let ok=true;vis(steps[S.i]).forEach(f=>{if(f.h)return;const v=f.k==="file"?S.f[f.id]:S.d[f.id];let m="";
+ if(f.req&&!v)m=f.msg||(f.k==="file"?"Attach this document.":f.k==="radio"||f.k==="select"?"Choose an option.":`Enter ${f.l.toLowerCase()}.`);
+ else if(f.chk)m=f.chk(v);const n=$("#e_"+f.id);if(n)n.textContent=m;if(m)ok=false});
+ if(!ok)document.querySelector(".err:not(:empty)")?.scrollIntoView({block:"center"});return ok}
+async function submit(){
+ S.ref=CONFIG.refPrefix+Math.random().toString(36).slice(2,8).toUpperCase();
+ if(CONFIG.submitUrl){
+  S.busy=true;S.fail="";render();
+  try{const r=await fetch(CONFIG.submitUrl,{method:"POST",headers:{"Content-Type":"text/plain"},
+   body:JSON.stringify({reference:S.ref,party:P,data:S.d,files:Object.fromEntries(Object.entries(S.f).map(([k,a])=>[k,{name:a.name,dataUrl:a.url}]))})});
+   if(!r.ok)throw new Error(r.status);}
+  catch(e){S.busy=false;S.fail="We could not send your form. Check your connection and try again.";render();return}
+  S.busy=false}
+ S.done=true;render();scrollTo(0,0)}
+function render(){const st=steps[S.i];
+ $("#tr").innerHTML=steps.map((_,i)=>`<i class="${i<=S.i||S.done?"on":""}"></i>`).join("");
+ $("#stepName").textContent=S.done?"Submitted":st.t;$("#stepCount").textContent=S.done?"":`Step ${S.i+1} of ${steps.length}`;
+ if(S.done){
+  $("#card").innerHTML=`<h2>Thank you, ${esc(S.d.name)}.</h2><p class="sub">We received your KYC form. Our team will review it and email ${esc(S.d.oe)} if anything is missing.</p><div>Your reference</div><div class="ref">${S.ref}</div>${CONFIG.contactLabel?`<div class="box">Keep this reference when you talk to your contact at ${esc(CONFIG.company)}${S.d.dealer?`, ${esc(S.d.dealer)}`:""}.</div>`:""}`;return}
+ const last=S.i===steps.length-1;
+ $("#card").innerHTML=`<h2>${esc(st.h)}</h2><p class="sub">${esc(st.s)}</p><div class="g">${vis(st).map(fh).join("")}</div>${S.fail?`<div class="err">${S.fail}</div>`:""}<div class="btns">${S.i?'<button class="back" id="bk">Back</button>':""}<button class="go" id="nx" ${S.busy?"disabled":""}>${S.busy?"Sending...":last?"Submit KYC form":"Continue"}</button></div>`;
+ $("#nx").onclick=()=>{if(!val())return;if(last)submit();else{S.i++;render();scrollTo(0,0)}};
+ if($("#bk"))$("#bk").onclick=()=>{keep();S.i--;render();scrollTo(0,0)};
+ vis(st).filter(f=>f.rr).forEach(f=>document.querySelectorAll(`[name=${f.id}],#${f.id}`).forEach(e=>e.onchange=()=>{keep();render()}));
+ document.querySelectorAll("input[type=file]").forEach(e=>e.onchange=()=>{const fl=e.files[0];if(!fl)return;
+  if(fl.size>8388608){$("#e_"+e.id).textContent="File is over 8 MB. Choose a smaller file.";return}
+  const r=new FileReader();r.onload=()=>{keep();S.f[e.id]={name:fl.name,url:r.result,img:fl.type.startsWith("image/")};render()};r.readAsDataURL(fl)})}
+render();
+</script>
+</body>
+</html>
